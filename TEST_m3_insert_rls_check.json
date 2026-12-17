@@ -1,0 +1,217 @@
+{
+  "name": "TEST m3_email_reader INSERT and RLS check",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "t000a000-0000-4000-8000-000000000000",
+      "name": "Manual Run",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        304
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into public.notification_log (appointment_id, notification_type, recipient, status, error_message, email_id) values ($1, 'booking_confirmed', $2, $3, nullif($4, ''), $5::uuid);",
+        "options": {
+          "queryReplacement": "={{ [ 'test-m3-insert-001', 'test@example.com', 'sent', '', 'a0a0a0a0-0000-4000-8000-000000000001' ] }}"
+        }
+      },
+      "id": "t10a0000-0000-4000-8000-000000000001",
+      "name": "T1 Insert sent row (expect success)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        520,
+        304
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "M3 - Postgres (m3_email_reader)"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "select id, appointment_id, notification_type, recipient, status, email_id from public.notification_log where appointment_id = 'test-m3-insert-001';",
+        "options": {}
+      },
+      "id": "t20a0000-0000-4000-8000-000000000002",
+      "name": "T2 Read it back (expect 1 row)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        800,
+        304
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "M3 - Postgres (m3_email_reader)"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into public.notification_log (appointment_id, notification_type, recipient, status, error_message, email_id) values ($1, 'booking_confirmed', $2, $3, nullif($4, ''), $5::uuid);",
+        "options": {
+          "queryReplacement": "={{ [ 'test-m3-insert-001', 'test@example.com', 'sent', '', 'a0a0a0a0-0000-4000-8000-000000000001' ] }}"
+        }
+      },
+      "id": "t30a0000-0000-4000-8000-000000000003",
+      "name": "T3 Insert same email_id again (expect unique violation)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1080,
+        304
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "M3 - Postgres (m3_email_reader)"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into public.notification_log (appointment_id, notification_type, recipient, status, error_message, email_id) values ($1, 'booking_confirmed', $2, $3, nullif($4, ''), $5::uuid);",
+        "options": {
+          "queryReplacement": "={{ [ 'test-m3-insert-001', 'test@example.com', 'bogus', '', 'a0a0a0a0-0000-4000-8000-000000000001' ] }}"
+        }
+      },
+      "id": "t40a0000-0000-4000-8000-000000000004",
+      "name": "T4 Insert bad status (expect row-level security error)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1360,
+        304
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "M3 - Postgres (m3_email_reader)"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "delete from public.notification_log where appointment_id = 'test-m3-insert-001';",
+        "options": {}
+      },
+      "id": "t50a0000-0000-4000-8000-000000000005",
+      "name": "T5 Delete attempt (expect permission denied)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        1640,
+        304
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "REPLACE_AFTER_IMPORT",
+          "name": "M3 - Postgres (m3_email_reader)"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "## TEST ONLY: m3_email_reader INSERT / RLS check\nNot part of the product. Writes ONE synthetic row (appointment_id test-m3-insert-001, test@example.com). Sends no email. T3, T4, T5 are EXPECTED to show errors.\nRemove the row afterwards in the SQL Editor (the owner only).",
+        "color": 3
+      },
+      "id": "a0a0a0a0-1111-4000-8000-0000000000aa",
+      "name": "Sticky Note test",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        96,
+        496
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Run": {
+      "main": [
+        [
+          {
+            "node": "T1 Insert sent row (expect success)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "T1 Insert sent row (expect success)": {
+      "main": [
+        [
+          {
+            "node": "T2 Read it back (expect 1 row)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "T2 Read it back (expect 1 row)": {
+      "main": [
+        [
+          {
+            "node": "T3 Insert same email_id again (expect unique violation)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "T3 Insert same email_id again (expect unique violation)": {
+      "main": [
+        [
+          {
+            "node": "T4 Insert bad status (expect row-level security error)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "T4 Insert bad status (expect row-level security error)": {
+      "main": [
+        [
+          {
+            "node": "T5 Delete attempt (expect permission denied)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "Asia/Dhaka"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

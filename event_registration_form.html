@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Event registration</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #eef3f4;
+    --panel: #ffffff;
+    --ink: #13262c;
+    --muted: #51656b;
+    --line: #c5d3d6;
+    --accent: #0b6b68;
+    --accent-ink: #ffffff;
+    --ok-bg: #dff3ec;
+    --ok-ink: #0d4a3a;
+    --err-bg: #fbe5e2;
+    --err-ink: #8a1c13;
+    --focus: #0b6b68;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1a1d;
+      --panel: #162428;
+      --ink: #e3eef0;
+      --muted: #9db3b8;
+      --line: #2c4248;
+      --accent: #4fc3bd;
+      --accent-ink: #082624;
+      --ok-bg: #123a30;
+      --ok-ink: #bdeedd;
+      --err-bg: #43211e;
+      --err-ink: #ffd0ca;
+      --focus: #4fc3bd;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.55 "Segoe UI", "Noto Sans", "Noto Sans Bengali", system-ui, -apple-system, Roboto, sans-serif;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+  }
+  main { max-width: 34rem; margin: 0 auto; }
+  h1 { font-size: 1.75rem; line-height: 1.2; margin: 8px 0 6px; font-weight: 650; letter-spacing: -0.01em; }
+  .lead { color: var(--muted); margin: 0 0 22px; max-width: 46ch; }
+  form { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 22px; }
+  .field { margin-bottom: 18px; }
+  label { display: block; font-weight: 600; margin-bottom: 5px; }
+  .hint { color: var(--muted); font-size: 0.875rem; font-weight: 400; }
+  input, select {
+    width: 100%; font: inherit; color: inherit; background: transparent;
+    border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-height: 44px;
+  }
+  select option { color: #13262c; background: #ffffff; }
+  input:focus-visible, select:focus-visible, button:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px;
+  }
+  input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--err-ink); }
+  .field-error { color: var(--err-ink); font-size: 0.875rem; margin: 5px 0 0; min-height: 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+  button {
+    font: inherit; font-weight: 650; width: 100%; min-height: 48px; cursor: pointer;
+    background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 12px 16px;
+  }
+  button[disabled] { opacity: 0.6; cursor: progress; }
+  #status { margin-top: 16px; padding: 12px 14px; border-radius: 6px; display: none; }
+  #status.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
+  #status.err { display: block; background: var(--err-bg); color: var(--err-ink); }
+  .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+  .demo { color: var(--muted); font-size: 0.875rem; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Register for an event</h1>
+  <p class="lead">Choose an event and enter your details. You will get a confirmation once your seat is reserved.</p>
+
+  <form id="reg" novalidate>
+    <div class="field">
+      <label for="event_ref">Event</label>
+      <select id="event_ref" name="event_ref" required></select>
+      <p class="field-error" data-for="details.event_ref"></p>
+    </div>
+
+    <div class="field">
+      <label for="name">Full name</label>
+      <input id="name" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100">
+      <p class="field-error" data-for="user.name"></p>
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+      <p class="field-error" data-for="user.email"></p>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="phone">Phone <span class="hint">(optional)</span></label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+8801000000000">
+        <p class="field-error" data-for="user.phone"></p>
+      </div>
+      <div class="field">
+        <label for="ticket_count">Tickets</label>
+        <input id="ticket_count" name="ticket_count" type="number" min="1" max="10" step="1" value="1" inputmode="numeric">
+        <p class="field-error" data-for="details.ticket_count"></p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="attendee_name">Attendee name <span class="hint">(optional, if you register for someone else)</span></label>
+      <input id="attendee_name" name="attendee_name" type="text" maxlength="100">
+      <p class="field-error" data-for="details.attendee_name"></p>
+    </div>
+
+    <!-- Honeypot: real visitors never see or fill this. It must stay empty. -->
+    <div class="trap" aria-hidden="true">
+      <label for="website">Leave this field empty</label>
+      <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+    </div>
+
+    <button id="submit" type="submit">Reserve my seat</button>
+    <div id="status" role="status" aria-live="polite"></div>
+  </form>
+
+  <p class="demo">Demo events only. The closed and misconfigured events exist to test error messages.</p>
+</main>
+
+<script>
+/* ===== CONFIGURATION =====
+   WEBHOOK_URL : PRODUCTION webhook URL of WF-1 (not the "test" URL).
+   FORM_TOKEN  : same value as the "M1 - Form Token" credential in n8n.
+                 It is visible to anyone who views this page: a light gate, NOT a secret. */
+const WEBHOOK_URL = "https://YOUR-N8N-HOST/webhook/event-registration";
+const FORM_TOKEN  = "REPLACE_WITH_YOUR_FORM_TOKEN";
+
+/* Demo events from 04_seed_demo_events.sql (event_ref values only; all other event facts live on the server). */
+const EVENTS = [
+  ["demo-workshop-001", "Demo Workshop (2 seats, one per email)"],
+  ["demo-meetup-002",   "Demo Meetup (unlimited, 2 per email)"],
+  ["demo-seminar-003",  "Demo Seminar (5 seats, up to 3 tickets each)"],
+  ["demo-closed-004",   "Demo Closed Event (registration closed)"],
+  ["demo-noconfig-005", "Demo Missing Policy (configuration error)"],
+  ["demo-badlimit-006", "Demo Missing Limit (configuration error)"]
+];
+
+const MESSAGES = {
+  MALFORMED_PAYLOAD: "The form could not be read. Reload the page and try again.",
+  VALIDATION_FAILED: "Please correct the highlighted fields.",
+  EVENT_NOT_FOUND: "This event was not found.",
+  EVENT_CLOSED: "Registration for this event is closed.",
+  DUPLICATE_SUBMISSION: "You are already registered for this event.",
+  REGISTRATION_LIMIT_REACHED: "You have reached the registration limit for this event.",
+  CAPACITY_REACHED: "No seats are available for this event.",
+  IDEMPOTENCY_KEY_CONFLICT: "This request was already used for different details. Submit the form again.",
+  EVENT_CONFIG_ERROR: "Registration is temporarily unavailable.",
+  INTERNAL_ERROR: "Something went wrong. Please try again."
+};
+
+const form = document.getElementById("reg");
+const statusBox = document.getElementById("status");
+const submitBtn = document.getElementById("submit");
+
+for (const [ref, label] of EVENTS) {
+  const o = document.createElement("option");
+  o.value = ref; o.textContent = label;
+  document.getElementById("event_ref").appendChild(o);
+}
+
+/* One idempotency key per registration attempt. The same key is reused when the person retries the
+   SAME data (for example after a network error); changed data or a successful registration gets a new key. */
+let currentKey = newKey();
+let lastSnapshot = null;
+function newKey() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const a = new Uint8Array(16); crypto.getRandomValues(a);
+  return Array.from(a, b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function showStatus(kind, text) {
+  statusBox.className = kind;
+  statusBox.textContent = text;   // textContent: text is never interpreted as HTML
+}
+function clearErrors() {
+  statusBox.className = ""; statusBox.textContent = "";
+  document.querySelectorAll(".field-error").forEach(p => { p.textContent = ""; });
+  document.querySelectorAll("[aria-invalid]").forEach(i => i.removeAttribute("aria-invalid"));
+}
+const FIELD_INPUT = { "user.name": "name", "user.email": "email", "user.phone": "phone",
+  "details.event_ref": "event_ref", "details.ticket_count": "ticket_count", "details.attendee_name": "attendee_name" };
+function showFieldError(field, message) {
+  const p = document.querySelector('.field-error[data-for="' + field + '"]');
+  if (p) p.textContent = message;
+  const input = document.getElementById(FIELD_INPUT[field] || "");
+  if (input) input.setAttribute("aria-invalid", "true");
+}
+
+function buildPayload() {
+  const v = id => document.getElementById(id).value;
+  const payload = {
+    idempotency_key: currentKey,
+    submission_type: "event_registration",
+    source: "event-registration-form",
+    user: { name: v("name").trim(), email: v("email").trim() },
+    details: { event_ref: v("event_ref"), ticket_count: parseInt(v("ticket_count"), 10) },
+    website: v("website")
+  };
+  if (v("phone").trim()) payload.user.phone = v("phone").trim();
+  if (v("attendee_name").trim()) payload.details.attendee_name = v("attendee_name").trim();
+  if (!Number.isInteger(payload.details.ticket_count)) payload.details.ticket_count = 1;
+  return payload;
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  clearErrors();
+  const payload = buildPayload();
+  const snapshot = JSON.stringify({ ...payload, idempotency_key: "" });
+  if (lastSnapshot !== null && snapshot !== lastSnapshot) { currentKey = newKey(); payload.idempotency_key = currentKey; }
+  lastSnapshot = snapshot;
+
+  submitBtn.disabled = true;
+  showStatus("", "");
+  try {
+    const res = await fetch(WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-Form-Token": FORM_TOKEN },
+      body: JSON.stringify(payload)
+    });
+    let data = null;
+    try { data = await res.json(); } catch (_) { /* n8n native 400/403 bodies are not contract JSON */ }
+
+    if (res.ok && data && data.status === "success") {
+      showStatus("ok", data.repeat
+        ? "This registration was already received. Reference: " + data.submission_id
+        : "You are registered. Reference: " + data.submission_id);
+      form.reset(); document.getElementById("ticket_count").value = 1;
+      currentKey = newKey(); lastSnapshot = null;
+    } else if (data && data.error_code) {
+      if (data.error_code === "VALIDATION_FAILED" && Array.isArray(data.errors)) {
+        data.errors.forEach(er => showFieldError(String(er.field), String(er.message)));
+      }
+      showStatus("err", MESSAGES[data.error_code] || MESSAGES.INTERNAL_ERROR);
+    } else if (res.status === 403) {
+      showStatus("err", "This form is not authorised to send registrations. Contact the organiser.");
+    } else {
+      showStatus("err", "The request could not be processed. Check your details and try again.");
+    }
+  } catch (err) {
+    showStatus("err", "Could not reach the server. Check your connection and try again; your details are kept.");
+  } finally {
+    submitBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
