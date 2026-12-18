@@ -29,5 +29,5 @@ Results below were run and reported by the team (one run each unless noted), aga
 
 ## Notes
 - Privilege and policy checks are calculations, not proof of every write path.
-- Integrated workflows were executed manually (not activated). Workflow JSON files in this repository are inactive exports.
+- Integrated workflows were executed manually (not activated). One separate inactive test workflow JSON export is included in this repository. Production workflow JSON exports are not published.
 - A test message sent through Gmail arrived in the recipient's Spam folder; inbox delivery is not demonstrated.

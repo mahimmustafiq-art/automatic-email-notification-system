@@ -1,0 +1,33 @@
+name: Bug report
+description: Report a reproducible issue in the published project materials.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Please do not include passwords, API keys, tokens, personal data, or other secrets."
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Explain the issue clearly.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Provide safe, reproducible steps.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true

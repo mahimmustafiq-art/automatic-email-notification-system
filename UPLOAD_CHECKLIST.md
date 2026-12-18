@@ -1,14 +1,37 @@
-# Upload Checklist: GitHub
+# Repository Maintenance Checklist
 
-Do these in order. Nothing is uploaded automatically.
+This checklist applies to the existing public GitHub repository:
+`mahimmustafiq-art/automatic-email-notification-system`
 
-- [ ] 0. **Resolve Ostad's publication rules** (see PLATFORM_COMPLIANCE_REPORT.md). If unresolved, stop here.
-- [ ] 1. Keep a private written confirmation of Member 3's permission; add their name only with consent.
-- [ ] 2. Read the current GitHub policies listed in the compliance report.
-- [ ] 3. Create a **private** repository first named `automatic-email-notification-system` under your account (username: mahimmustafiq-art).
-- [ ] 4. Upload the contents of the `repository/` folder (not this report folder).
-- [ ] 5. Check the repository for secrets: open each workflow JSON and search for `key`, `token`, `password`, `@`.
-- [ ] 6. Turn on secret scanning and push protection in repository settings if available.
-- [ ] 7. Review `NOTICE.md`; decide on a license only after team ownership is confirmed.
-- [ ] 8. Make the repository public only after step 0 is resolved.
-- [ ] Final. Re-read every text and image once. Confirm nothing claims deployment, clients, revenue or ownership of other people's work.
+## Repository status
+- The repository is already public.
+- Keep the repository public.
+- Preserve all files already uploaded to GitHub.
+- Do not delete, privatize, or silently replace existing project files.
+- Do not upload unpublished SQL source files, database migrations, or production workflow JSON exports.
+
+## Before proposing changes
+- [ ] Review the complete diff and confirm no existing files were deleted.
+- [ ] Confirm existing public files remain tracked.
+- [ ] Check documentation for outdated or contradictory statements.
+- [ ] Check that no real credentials, API keys, tokens, or private configuration have been introduced.
+- [ ] Keep test data synthetic and clearly identified.
+- [ ] Preserve attribution and contribution notes without inventing contributor identities or permissions.
+
+## Quality checks
+- [ ] Run `python3 scripts/validate_repo.py`.
+- [ ] Run `git diff --check`.
+- [ ] Review GitHub Actions workflow configuration.
+- [ ] Confirm issue templates and pull request template are present.
+- [ ] Review the security reporting instructions in `SECURITY.md`.
+- [ ] Review the contribution instructions in `CONTRIBUTING.md`.
+
+## Change management
+- [ ] Work on a feature branch.
+- [ ] Review changes before staging or committing.
+- [ ] Do not commit, push, merge, or change repository visibility without explicit owner approval.
+- [ ] Review the final GitHub diff after an approved push.
+- [ ] Add the project demo URL to the README manually when ready.
+
+## Publication and ownership notes
+Public visibility is the owner's current repository decision. This checklist does not claim independent confirmation of course publication rules, institutional approval, or ownership of every team contribution. Preserve the existing compliance and attribution disclosures.
