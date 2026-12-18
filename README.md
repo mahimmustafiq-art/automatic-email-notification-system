@@ -1,56 +1,101 @@
 # Automatic Email Notification System
 
-A registration-to-confirmation-email pipeline built with **n8n**, **Supabase (PostgreSQL)** and **Gmail**. A registration is validated and stored once; a single bilingual (English, then Bangla) confirmation email is generated from the stored data; a separate workflow sends it and keeps a log.
+A team-built event registration and automated email notification system using **n8n**, **Supabase (PostgreSQL)** and **Gmail**. The project demonstrates database-controlled processing, bilingual email generation, restricted data access and notification tracking.
 
-> **Status:** course project. Not deployed for clients. See [Testing status](docs/testing-status.md) for exactly what has and has not been verified.
+> **Project status:** Academic course project. Not deployed for clients or presented as a production-ready package. See [Testing Status](testing-status.md) for reported results and outstanding verification.
 
-![Architecture](docs/images/architecture_diagram.png)
-*Generated diagram from the project files; not a screenshot.*
+## Project Demo
 
-## Team
-This is a **three-member team project** (Ostad course assignment).
-- **Khalid Mostafiq Mahim (Member 1):** registration intake, email generation (workflow, table, view, read-only role), database functions, test plans and runners, integration coordination.
-- **Member 3:** sending, reminders, follow-ups, failure alerts, daily report and the notification log. Member 3 gave permission to include their contribution; their name is not recorded in the project files, so add it with their consent: `[Member 3 name]`.
-- **Member 2** left the team; email generation moved to Member 1.
-No individual ownership of the whole project is claimed.
+[Watch the Project Demo](https://youtu.be/Jk00cKLT918?si=Gsjp3zi2KuBfjXq6)
 
-## What it does
-1. A static HTML form posts a registration to the n8n intake workflow (**WF-1**).
-2. A Supabase function applies repeat-request protection, per-email policy and seat capacity in one transaction.
-3. **WF-5** reads the stored event, builds the email (every inserted value HTML-escaped) and stores it. The recipient is copied by the database from the stored registration, never from the request.
-4. Only `ready` emails appear in the view `email_outbox`. A restricted role (`m3_email_reader`) reads that view.
-5. Member 3's **WF-N1** confirmation sender, reminders (WF-N2), follow-ups (WF-N4), failure alerts (WF-N5) and daily report (WF-N3) work from that data.
+## Architecture
 
-## Repository layout
-| Path | Content |
+![System Architecture](architecture_diagram.png)
+
+The documented processing flow:
+
+1. A static HTML registration form submits data to the n8n intake workflow (**WF-1**).
+2. Supabase/PostgreSQL applies repeat-request protection, per-email policy and seat-capacity decisions.
+3. **WF-5** reads stored registration data, generates a bilingual English and Bangla confirmation email, and stores it.
+4. Eligible messages are exposed through the `email_outbox` view to a restricted reader role.
+5. Notification workflows cover confirmation delivery (**WF-N1**), reminders (**WF-N2**), daily reporting (**WF-N3**), follow-ups (**WF-N4**) and failure alerts (**WF-N5**).
+
+![Workflow Overview](workflow_diagram.png)
+
+These points describe the documented design and reported implementation. They do not imply that every workflow or production scenario has been independently verified.
+
+## Technical Highlights
+
+- n8n workflow orchestration.
+- Supabase and PostgreSQL integration.
+- Database-side registration validation and capacity rules.
+- Bilingual confirmation email generation.
+- Restricted database access for notification processing.
+- Notification logging, reminders, follow-ups and operational reporting.
+- Security controls and testing limitations documented for review.
+
+## Repository Contents
+
+This repository is intentionally published as a **documentation and portfolio showcase**. It contains selected documentation, diagrams, design references, reports, a sample email, the registration form and a test-only workflow export.
+
+It does **not** contain:
+
+- SQL source files, database migrations or database function definitions.
+- Production n8n workflow JSON exports.
+- Production credentials, API keys or private configuration.
+- A complete deployable application package.
+
+One inactive test workflow JSON is included for reference only. This repository is not sufficient to recreate, deploy or operate the complete system.
+
+## Security and Access-Control Design
+
+Documented controls include Row Level Security (RLS), restricted database access for notification processing, separation of registration and notification responsibilities, database-controlled recipient selection, credential separation and retry-related safeguards.
+
+These are documented design and implementation claims, not a guarantee of independent security certification or production readiness.
+
+See [Security Audit Report](SECURITY_AUDIT_REPORT.md) and [Security Policy](SECURITY.md).
+
+## Testing and Verification
+
+Historical team-reported test evidence is preserved in the repository. It is not equivalent to a fresh independent test run.
+
+Areas with incomplete or outstanding verification include restricted-role INSERT behavior, n8n query replacement behavior, integrated notification workflows, real reminder and follow-up delivery, inbox placement, email-client rendering, independent Bangla copy review, hosted-domain CORS, real-crash error handling and load behavior.
+
+See [Testing Status and Evidence](testing-status.md).
+
+## Project Documentation
+
+| Document | Description |
 |---|---|
-| `member1/` | SQL, workflows (WF-1, WF-2, WF-3, WF-5), form, test runners, sample email |
-| `member3/` | Original workflows, integrated workflows (restricted role), SQL, rules |
-| `integration/` | Integration guide, SQL 09/09b/09c with verification files and evidence, a test-only workflow |
-| `docs/` | Architecture, workflows, database, setup, credentials, testing status, team |
+| [Architecture](architecture.md) | System architecture and data flow |
+| [Workflow Design](workflows.md) | Workflow responsibilities |
+| [Database Design](database.md) | Database structure and responsibilities |
+| [Setup Overview](setup.md) | Setup context and limitations |
+| [Credentials Policy](credentials.md) | Credential handling principles |
+| [Testing Status](testing-status.md) | Reported evidence and outstanding checks |
+| [Integration Guide](INTEGRATION_GUIDE_FINAL.md) | Integration design and historical guidance |
+| [Notification Rules](NOTIFICATION_RULES.md) | Notification-related rules |
+| [Email Table Design](E-2_EMAIL_TABLE_DESIGN.md) | Email table design reference |
+| [Email Content Proposal](EMAIL_CONTENT_PROPOSAL.md) | Email content reference |
+| [Team and Contributions](team-and-contributions.md) | Team context |
+| [Project Notice](NOTICE.md) | Copyright and usage notice |
 
-## Safeguards
-Row Level Security on all tables with no public policies; anonymous and authenticated roles hold no rights; functions use the invoker's rights with a fixed search path and are executable by the service role only; the service key stays in n8n credentials and is never shared with the sending module; a maximum of 4 handoff attempts is enforced by the database.
+## Team and Contributions
 
-## Testing status (summary)
-- INSERT verification through the restricted role (a test workflow exists; no result yet)
-- n8n queryReplacement behavior on INSERT
-- Integrated WF-N1 (confirmation sender and cancellation/reschedule webhook)
-- Real reminder and follow-up emails with data
-- Inbox placement (a test message landed in Spam)
-- Real mail clients and dark mode (only one browser view of the generated email was checked)
-- Independent review of the Bangla wording (author review only)
-- Hosted-domain CORS, error-workflow behavior on a real crash, load behavior
+This was developed as a **three-member Ostad course assignment**.
 
-Details and evidence: [docs/testing-status.md](docs/testing-status.md).
+- **Khalid Mostafiq Mahim (Member 1):** registration intake, email generation, database functions, test plans and runners, and integration coordination.
+- **Member 3:** sending, reminders, follow-ups, failure alerts, daily reporting and notification logging. Their name is not recorded in the project files and should only be added with their consent.
+- **Member 2** left the team; email generation moved to Member 1.
 
+No individual ownership of the entire project is claimed.
 
+## Usage and Licensing
 
-## Project Demo: https://youtu.be/Jk00cKLT918?si=Gsjp3zi2KuBfjXq6
-## Setup
-See [docs/setup.md](docs/setup.md) and [docs/credentials.md](docs/credentials.md). No secret is included in this repository; all workflow exports are inactive and use placeholders.
+**All rights reserved. No open-source license is granted by this repository.** Public visibility is for portfolio presentation, technical review and demonstration purposes. It does not grant permission to reuse, reproduce, modify, redistribute, deploy or commercially exploit the project materials.
 
-## License and ownership
-**All rights reserved (provisional).** Public visibility does not grant a license to use, copy or redistribute beyond what GitHub's Terms of Service allow (viewing and forking). Team ownership and publication permissions are still being confirmed. See [NOTICE.md](NOTICE.md).
+See [NOTICE.md](NOTICE.md).
 
-Development note: this project was prepared with AI assistance (Claude, by Anthropic) for drafting code, SQL and documentation. All tests were run and reported by the team; no result in this package was produced or confirmed by the AI.
+## Development Disclosure
+
+AI-assisted tools were used during parts of development and documentation. Project materials and testing history should be evaluated according to their documented scope; this disclosure does not imply independent verification.
