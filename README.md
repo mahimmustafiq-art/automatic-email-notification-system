@@ -44,6 +44,9 @@ Row Level Security on all tables with no public policies; anonymous and authenti
 
 Details and evidence: [docs/testing-status.md](docs/testing-status.md).
 
+
+
+## Project Demo: https://youtu.be/Jk00cKLT918?si=Gsjp3zi2KuBfjXq6
 ## Setup
 See [docs/setup.md](docs/setup.md) and [docs/credentials.md](docs/credentials.md). No secret is included in this repository; all workflow exports are inactive and use placeholders.
 
